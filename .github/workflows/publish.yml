@@ -1,0 +1,52 @@
+name: Publish ZeekAI 1.1
+on:
+  push:
+    branches: [main]
+    paths:
+      - ZeekAI-1.1.unitypackage
+      - ZeekAI-1.1-Source.zip
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: zeekai-publish-1-1
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check archives and extract source
+        id: archives
+        shell: bash
+        run: |
+          if [[ ! -f ZeekAI-1.1.unitypackage || ! -f ZeekAI-1.1-Source.zip ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo '11730a24aaadf3fcbb5adec26a634d7f0e12dc5934fe04656e2fecaf391c24d2  ZeekAI-1.1.unitypackage' | sha256sum -c
+          echo '6921b9dcf2c1091dc1044451e38c5376008dc0668c4def875e8d6454a74ea4d1  ZeekAI-1.1-Source.zip' | sha256sum -c
+          gzip -t ZeekAI-1.1.unitypackage
+          unzip -t ZeekAI-1.1-Source.zip
+          unzip -o ZeekAI-1.1-Source.zip
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Commit source files
+        if: steps.archives.outputs.ready == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Assets/ZeekAI Assets/ZeekAI.meta
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish ZeekAI 1.1 source and documentation'
+            git push origin HEAD:main
+          fi
+      - name: Publish prerelease
+        if: steps.archives.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.1.0 >/dev/null 2>&1; then
+            gh release upload v1.1.0 ZeekAI-1.1.unitypackage ZeekAI-1.1-Source.zip --clobber
+          else
+            gh release create v1.1.0 ZeekAI-1.1.unitypackage ZeekAI-1.1-Source.zip --target "$(git rev-parse HEAD)" --title 'ZeekAI 1.1 — Procedural Animation' --prerelease --notes 'Preview release by Zuzify. Unity 2021.3–Unity 6 is the target range; compilation and multiplayer remain unverified.'
+          fi
