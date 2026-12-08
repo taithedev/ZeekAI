@@ -1,15 +1,15 @@
-name: Publish ZeekAI 1.1
+name: Publish ZeekAI 1.2
 on:
   push:
     branches: [main]
     paths:
-      - ZeekAI-1.1.unitypackage
-      - ZeekAI-1.1-Source.zip
+      - ZeekAI-1.2.unitypackage
+      - ZeekAI-1.2-Source.zip
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: zeekai-publish-1-1
+  group: zeekai-publish-1-2
   cancel-in-progress: false
 jobs:
   publish:
@@ -20,15 +20,15 @@ jobs:
         id: archives
         shell: bash
         run: |
-          if [[ ! -f ZeekAI-1.1.unitypackage || ! -f ZeekAI-1.1-Source.zip ]]; then
+          if [[ ! -f ZeekAI-1.2.unitypackage || ! -f ZeekAI-1.2-Source.zip ]]; then
             echo "ready=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo '11730a24aaadf3fcbb5adec26a634d7f0e12dc5934fe04656e2fecaf391c24d2  ZeekAI-1.1.unitypackage' | sha256sum -c
-          echo '6921b9dcf2c1091dc1044451e38c5376008dc0668c4def875e8d6454a74ea4d1  ZeekAI-1.1-Source.zip' | sha256sum -c
-          gzip -t ZeekAI-1.1.unitypackage
-          unzip -t ZeekAI-1.1-Source.zip
-          unzip -o ZeekAI-1.1-Source.zip
+          echo '79da96ca15eb0c1e8d0e9b2c6b3f06657cc43d8f8407535993135a519e1c2dcd  ZeekAI-1.2.unitypackage' | sha256sum -c
+          echo 'fa70e35f84630a8f22ca2b7ddaab5c4c2b4d36f11701ef584c1f95eb2aca787b  ZeekAI-1.2-Source.zip' | sha256sum -c
+          gzip -t ZeekAI-1.2.unitypackage
+          unzip -t ZeekAI-1.2-Source.zip
+          unzip -o ZeekAI-1.2-Source.zip
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - name: Commit source files
         if: steps.archives.outputs.ready == 'true'
@@ -37,7 +37,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add Assets/ZeekAI Assets/ZeekAI.meta
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish ZeekAI 1.1 source and documentation'
+            git commit -m 'Publish ZeekAI 1.2 source and documentation'
             git push origin HEAD:main
           fi
       - name: Publish prerelease
@@ -45,8 +45,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view v1.1.0 >/dev/null 2>&1; then
-            gh release upload v1.1.0 ZeekAI-1.1.unitypackage ZeekAI-1.1-Source.zip --clobber
+          if gh release view v1.2.0 >/dev/null 2>&1; then
+            gh release upload v1.2.0 ZeekAI-1.2.unitypackage ZeekAI-1.2-Source.zip --clobber
           else
-            gh release create v1.1.0 ZeekAI-1.1.unitypackage ZeekAI-1.1-Source.zip --target "$(git rev-parse HEAD)" --title 'ZeekAI 1.1 — Procedural Animation' --prerelease --notes 'Preview release by Zuzify. Unity 2021.3–Unity 6 is the target range; compilation and multiplayer remain unverified.'
+            gh release create v1.2.0 ZeekAI-1.2.unitypackage ZeekAI-1.2-Source.zip --target "$(git rev-parse HEAD)" --title 'ZeekAI 1.2 — Navigation & Animation Improvements' --prerelease --notes 'Preview release by Zuzify. Unity 2021.3–Unity 6 is the target range; compilation and multiplayer remain unverified.'
           fi
