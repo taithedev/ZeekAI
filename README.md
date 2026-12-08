@@ -2,23 +2,32 @@
 
 Creature navigation and procedural animation toolkit for Unity VR and GTAG-style fangames.
 
-**Version:** 1.1.0 preview • **Target:** Unity 2021.3 LTS through Unity 6 • **Networking:** optional Photon PUN 2 and Voice
+**Version:** 1.2.0 preview • **Target:** Unity 2021.3 LTS through Unity 6 • **Networking:** optional Photon PUN 2 and Voice
 
 ## Download
 
-The release files are being prepared for this repository. Once the two original V1.1 archives have been uploaded, download them from [Releases](https://github.com/taithedev/ZeekAI/releases) or the repository root.
+The V1.2 archives have been prepared locally but have not yet been uploaded. After upload, the release workflow verifies the archives, commits the source and publishes a prerelease. Download from [Releases](https://github.com/taithedev/ZeekAI/releases) or the repository root.
 
-- `ZeekAI-1.1.unitypackage` — importable Unity package
-- `ZeekAI-1.1-Source.zip` — full source and documentation
+- `ZeekAI-1.2.unitypackage` — importable Unity package
+- `ZeekAI-1.2-Source.zip` — full source and documentation
 
 ## Features
 
-- 12 AI modes: Normal, Weeping Angel, Hearing Only, Vision Only, Hybrid, Patrol, Wander, Guard, Stalker, Ambush, Flee and Custom.
+- 14 AI modes: Normal, Weeping Angel, Hearing Only, Vision Only, Hybrid, Patrol, Wander, Guard, Stalker, Ambush, Flee, Custom, Proximity and SearchAndPatrol.
 - Collision-checked direct movement, runtime grid A*, custom baked graphs and Unity NavMesh path integration.
-- Configurable walk/chase speed, acceleration, steering, vision, gaze, sound and VR hand contact.
+- Configurable walk/chase speed, acceleration, braking, runtime speed multiplier, pause/resume, steering, vision, gaze, sound and VR hand contact.
 - Optional PUN 2 master-client simulation and remote interpolation; optional opt-in voice loudness detection, not raw audio recording.
 - Procedural two-bone IK, limb placement, terrain adaptation, configurable gait, body animation and freeze poses.
 - Simple, Pro and Master editor workspaces, custom profiles, Project Settings and an offline demo.
+
+## What's new in 1.2
+
+- Path shortcut smoothing, movement substeps, braking and blocked-route recovery.
+- Runtime search keeps the previous route while replanning; path completion status is available in the inspector.
+- Hearing investigates the original sound location.
+- Photon packet timeout and rotation/gaze validation.
+- Procedural step event authority and remote audio options.
+- Existing Unity asset GUIDs preserved.
 
 ## Getting started
 
@@ -37,8 +46,8 @@ Preview source release: archive checks were performed, but Unity compilation, mu
 ## Archive integrity (SHA-256)
 
 ```
-11730a24aaadf3fcbb5adec26a634d7f0e12dc5934fe04656e2fecaf391c24d2  ZeekAI-1.1.unitypackage
-6921b9dcf2c1091dc1044451e38c5376008dc0668c4def875e8d6454a74ea4d1  ZeekAI-1.1-Source.zip
+79da96ca15eb0c1e8d0e9b2c6b3f06657cc43d8f8407535993135a519e1c2dcd  ZeekAI-1.2.unitypackage
+fa70e35f84630a8f22ca2b7ddaab5c4c2b4d36f11701ef584c1f95eb2aca787b  ZeekAI-1.2-Source.zip
 ```
 
 Full documentation is included in the source ZIP under Assets/ZeekAI/Documentation.
